@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Merge queue (core ADR-0042): the required `ci` check must also run on the
+  # queue's temporary branches, or every entry waits out the check timeout.
+  merge_group:
 
 permissions:
   contents: read
