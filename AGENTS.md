@@ -93,6 +93,34 @@ block on withdrawn versions.
 `packaging`, at most 1000 words); the flow, the contracts and the runbooks go
 in `docs/`.
 
+## Releases and dependencies
+
+The publisher has no tag workflow of its own: it consumes the tag a producer
+hands it, and a publish run is the unit of work. A producer starts one by
+dispatching `publish-deb` with `repo` (its owner/name), `tag` (its release) and
+optional `codenames`, a JSON array; the manual run of
+[publish.yml](.github/workflows/publish.yml) takes the same inputs, with
+`codenames` as one space-separated string. Tag and version are the producer's.
+
+- [config/producers.tsv](config/producers.tsv) is the registry that decides
+  what a run accepts: package globs, codenames, component, retention and the
+  `notify` repositories (comma-separated, or `-`). Its `attested` column names
+  the signing workflow and ref each `.deb` must be attested from, or `no` to
+  skip verification; a `refs/heads/...` ref pins the branch the build ran on
+  and accepts any release tag, while a `refs/tags/...` pattern validates the
+  tag itself, so tag formats differ between producers.
+- [config/codenames.tsv](config/codenames.tsv) holds the codenames and their
+  components. A host installs the codenames and components it needs; nothing
+  requires every consumer to use the same suite.
+- The audit (`.github/workflows/audit.yml`) flags a `.deb` asset of a
+  registered producer's latest GitHub release only when it is absent from that
+  producer's component in all of its configured codenames. Report-only: it
+  never publishes, so a withdrawn version is reported, not restored.
+- Tool pins for the publisher and its gates are in [mise.toml](mise.toml),
+  with checksums in `mise.lock`: `aptly`, `rclone`, `shellcheck`,
+  `actionlint` and `jq`. Dependabot updates the pinned workflow actions
+  (`.github/dependabot.yml`); the tool pins are updated by hand.
+
 ## Gates
 
 Run `make ci` before every push (core ADR-0083): it is the 1 local entry
