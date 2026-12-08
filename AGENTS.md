@@ -103,11 +103,13 @@ of [publish.yml](.github/workflows/publish.yml) takes the same 3 inputs. The
 producer owns the tag and the version.
 
 - [config/producers.tsv](config/producers.tsv) is the registry that decides
-  what a run accepts: package globs, codenames, component, retention, the
-  repository notified after a successful publish, and the signing workflow
-  and ref every `.deb` must be attested from. Its `attested` column, not a
-  global rule, holds the tag pattern or the branch a producer releases from,
-  so tag formats differ between producers.
+  what a run accepts: package globs, codenames, component, retention and the
+  repository notified after a successful publish. Its `attested` column, which
+  every current row sets, names the signing workflow and the ref each `.deb`
+  must be attested from (`no` skips that check); a `refs/heads/...` ref pins
+  the branch the build ran on and accepts any release tag, while a
+  `refs/tags/...` pattern validates the tag itself, so tag formats differ
+  between producers.
 - [config/codenames.tsv](config/codenames.tsv) holds the codenames and their
   components. A host installs the codenames and components it needs; nothing
   requires every consumer to use the same suite.
