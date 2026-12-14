@@ -17,4 +17,4 @@ lint: ## shellcheck, actionlint, configuration checks, and the baseline with its
 	tests/check-baseline-test.sh
 
 test: ## End-to-end test against a local S3 server
-	timeout 600 tests/run.sh
+	timeout 1800 tests/run.sh

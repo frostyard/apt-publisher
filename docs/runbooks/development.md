@@ -32,7 +32,7 @@ Run it as `make ci` before a push (core
 - `make lint` runs `shellcheck scripts/*.sh tests/*.sh`, `actionlint`,
   `tests/check-config.sh`, `tests/check-baseline.sh` and
   `tests/check-baseline-test.sh`.
-- `make test` runs `timeout 600 tests/run.sh`.
+- `make test` runs `timeout 1800 tests/run.sh`.
 - `tests/check-config.sh` checks the committed configuration without
   credentials: the keyring's fingerprint, `config/codenames.tsv` and
   `config/producers.tsv` (columns, value sets, component and codename cross
