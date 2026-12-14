@@ -58,17 +58,20 @@ pinned version changes (`mise.toml`, `mise.lock`).
 - `publish switch -skip-cleanup` never deletes pool files. Without it, aptly
   deletes unreferenced files under `pool/main` at the prefix.
 
-### rclone 1.71.1
+### rclone 1.76.1
 
 - rclone's high-level `--retries` (default 3) repeats sync, copy and move
   operations. Other commands, such as `cat` and `lsf`, get only low-level
   retries (`--low-level-retries`, default 10), typically for one HTTP
   request. The aptly retry helper does not wrap rclone. The local
   `rclone help flags` confirms both defaults; the installed `rclone.1`
-  manual describes high-level retries as repeating the entire sync.
+  manual describes high-level retries as repeating the entire sync. Both
+  were re-checked against 1.76.1 on 2026-12-14.
 - `rclone serve s3` quirks (tests only): it livelocks intermittently with
   `--dir-cache-time 0s`, so keep the default; auth keys `AK,SK` were
-  rejected, while `testaccesskey,testsecretkey123` works.
+  rejected, while `testaccesskey,testsecretkey123` works. Re-checked on
+  1.76.1: `AK,SK` still gets `InvalidAccessKeyId`, the long test key still
+  works, and the intermittent livelock was not reproduced in that pass.
 
 ### apt
 
@@ -93,10 +96,26 @@ pinned version changes (`mise.toml`, `mise.lock`).
   the exit status matters. On updex v2.0.1, the genuine `.deb` gives 0, while
   a tampered copy or the wrong `--source-ref` tag gives 1.
 
-### actionlint
+### actionlint 1.7.12
 
-- Versions 1.7.7 through 1.7.12 reject the concurrency `queue` key, hence
-  the ignore in `.github/actionlint.yaml`.
+- The pinned 1.7.12 still rejects the concurrency `queue` key with
+  `unexpected key "queue" for "concurrency" section`, hence the ignore in
+  `.github/actionlint.yaml`. Re-checked with a workflow that sets
+  `queue: max` on 2026-12-14.
+
+### shellcheck 0.12.0
+
+- 0.12.0 adds SC2336 (`cp -r` is implementation-defined; use `cp -R`) and
+  SC2337 (a `grep -q` pipeline under `pipefail` races with SIGPIPE; give
+  grep a here-string or process substitution instead). `make lint` runs it
+  on every script, so the tests use `cp -R` and scripts avoid piping into
+  `grep -q`.
+
+### jq 1.8.2
+
+- 1.8.2 is a security patch over 1.8.1. The filters the scripts and checks
+  use (`-n --arg`, `-r`, `-e`, `@tsv`, `// empty`, `$ARGS.positional`) keep
+  their behaviour under the gate on 2026-12-14.
 
 ### Cloudflare
 

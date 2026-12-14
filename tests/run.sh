@@ -1061,7 +1061,7 @@ must_pass "the canary passes after the repair" run apt-canary.sh trixie amd64 tr
 # apt reconnects once by itself after a timeout: a try needs two stalls to fail. The
 # curl warm-up is never counted; MODE warmstall stalls only the warm-up, for
 # 6 s. The first row is a sequence number: a new one resets the counters.
-cp -r "$pub" "$tmp/http-pub"
+cp -R "$pub" "$tmp/http-pub"
 cat >"$tmp/http-server.py" <<'EOF'
 import functools, http.server, sys, threading, time
 
@@ -1698,7 +1698,7 @@ cp "$tmp/out" "$tmp/debnames-normal.out"
 # by hash, so the plain file neither fails it nor adds a name: frostyard-updex
 # in it must not be reported.
 rm -rf "$tmp/debmirror-race"
-cp -r "$debmirror" "$tmp/debmirror-race"
+cp -R "$debmirror" "$tmp/debmirror-race"
 printf 'Package: %s\nVersion: 1\nArchitecture: all\n\n' trixie-race-new frostyard-updex | xz -c \
 	>"$tmp/debmirror-race/dists/trixie-updates/main/binary-amd64/Packages.xz"
 race_rc=0
@@ -1710,15 +1710,15 @@ check "a mirror sync race gives the same findings" cmp -s "$tmp/debnames-normal.
 
 # A by-hash file listed in the Release must exist.
 rm -rf "$tmp/debmirror-missing-hash"
-cp -r "$debmirror" "$tmp/debmirror-missing-hash"
+cp -R "$debmirror" "$tmp/debmirror-missing-hash"
 rm -f "$tmp/debmirror-missing-hash/dists/trixie/main/binary-amd64/by-hash/SHA256/"*
 must_fail "a missing by-hash index listed in the Release fails the audit" \
 	"is listed in its Release but missing" debnames_with "$tmp/debmirror-missing-hash"
 
 # Without Acquire-By-Hash, the audit reads and validates the plain path.
 rm -rf "$tmp/debmirror-no-acquire" "$tmp/debsec-no-acquire"
-cp -r "$debmirror" "$tmp/debmirror-no-acquire"
-cp -r "$debsec" "$tmp/debsec-no-acquire"
+cp -R "$debmirror" "$tmp/debmirror-no-acquire"
+cp -R "$debsec" "$tmp/debsec-no-acquire"
 sed -i '/^Acquire-By-Hash:[[:space:]]*yes$/d' "$tmp/debmirror-no-acquire"/dists/*/Release
 sed -i '/^Acquire-By-Hash:[[:space:]]*yes$/d' "$tmp/debsec-no-acquire"/dists/*/Release
 find "$tmp/debmirror-no-acquire/dists" "$tmp/debsec-no-acquire/dists" -type d -name by-hash -prune -exec rm -rf '{}' '+'
@@ -1731,7 +1731,7 @@ check "a Release without Acquire-By-Hash prints no error" absent '^error:' "$tmp
 check "a plain-path audit gives the same findings" cmp -s "$tmp/debnames-normal.out" "$tmp/debnames-no-acquire.out"
 
 # A hash that does not match the Release is fatal, not "no names".
-cp -r "$debmirror" "$tmp/debmirror-bad"
+cp -R "$debmirror" "$tmp/debmirror-bad"
 bad_hash=$(sha256sum <"$tmp/debmirror-bad/dists/trixie/main/binary-amd64/Packages.xz" | cut -d' ' -f1)
 printf 'tampered' >>"$tmp/debmirror-bad/dists/trixie/main/binary-amd64/by-hash/SHA256/$bad_hash"
 must_fail "a Packages.xz that does not match its Release hash fails the audit" \
@@ -1747,7 +1747,7 @@ must_fail "an unreachable mirror fails the audit" "cannot fetch" \
 bad_index() {
 	local copy=$1 file=$1/dists/trixie/main/binary-amd64/Packages.xz hash size dir
 	rm -rf "$copy"
-	cp -r "$debmirror" "$copy"
+	cp -R "$debmirror" "$copy"
 	cat >"$file"
 	hash=$(sha256sum <"$file" | cut -d' ' -f1)
 	size=$(stat -c %s "$file")
@@ -1760,7 +1760,7 @@ bad_index() {
 # bad_release CONTENT... writes stdin as trixie's Release in a copy.
 bad_release() {
 	rm -rf "$1"
-	cp -r "$debmirror" "$1"
+	cp -R "$debmirror" "$1"
 	cat >"$1/dists/trixie/Release"
 }
 printf 'this is not xz' | bad_index "$tmp/dm-notxz"
@@ -1782,7 +1782,7 @@ must_fail "a Release that lists no index for our architectures fails the audit" 
 
 # Frostyard's own index must be a Packages index too.
 rm -rf "$tmp/pub-html"
-cp -r "$pub" "$tmp/pub-html"
+cp -R "$pub" "$tmp/pub-html"
 printf '<html><body>Error</body></html>\n' >"$tmp/pub-html/dists/trixie/main/binary-amd64/Packages"
 must_fail "an HTML page as Frostyard's index fails the audit" "is not a Packages index" \
 	env APT_PUBLIC_URL=file://"$tmp/pub-html" "$ROOT/scripts/audit-debian-names.sh"
