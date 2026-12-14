@@ -86,7 +86,7 @@ transient() {
 	# The reason follows the URL in "E: Failed to fetch URL  REASON" and stands
 	# alone on the indented line after "Err:". Only a reason that starts with
 	# the status is read, never the Err: header with its version, nor a URL.
-	sed -nE 's/^E: Failed to fetch [^ ]+ +//p; s/^ +//p' "$1" | grep -Eq '^5[0-9]{2}([[:space:]]|$)'
+	grep -Eq '^5[0-9]{2}([[:space:]]|$)' < <(sed -nE 's/^E: Failed to fetch [^ ]+ +//p; s/^ +//p' "$1")
 }
 
 # warm_up DIR OPTS... SPEC logs how the CDN serves the package URL. It never fails.

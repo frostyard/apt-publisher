@@ -13,7 +13,7 @@ make verify    # shellcheck, actionlint, the config checks, the end-to-end test
 ```
 
 `mise.toml` and `mise.lock` pin every tool (core ADR-0043): aptly 1.6.3,
-rclone 1.71.1, shellcheck 0.11.0, actionlint 1.7.7 and jq 1.8.1.
+rclone 1.76.1, shellcheck 0.12.0, actionlint 1.7.12 and jq 1.8.2.
 
 The end-to-end test also needs `gpg`, `gpgv`, `gpgconf`, `dpkg-deb`,
 `apt-get`, `apt-cache`, `curl`, `python3`, `sha256sum`, `gzip` and `xz` from
