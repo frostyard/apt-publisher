@@ -81,7 +81,7 @@ retention, rollback, move and recovery.
 ```sh
 mise install   # aptly, rclone, shellcheck, actionlint, jq
 make verify    # shellcheck, actionlint, config and baseline checks, end-to-end test
-make ci        # what CI runs: make verify
+make ci        # adds the install canary test (requires Docker)
 ```
 
 [docs/runbooks/development.md](docs/runbooks/development.md) has the system

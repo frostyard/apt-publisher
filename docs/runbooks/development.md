@@ -18,21 +18,23 @@ rclone 1.76.1, shellcheck 0.12.0, actionlint 1.7.12 and jq 1.8.2.
 The end-to-end test also needs `gpg`, `gpgv`, `gpgconf`, `dpkg-deb`,
 `apt-get`, `apt-cache`, `curl`, `python3`, `sha256sum`, `gzip` and `xz` from
 the system, which Debian and the Ubuntu runners already have. `tests/run.sh`
-checks for each tool before it starts.
+checks for each tool before it starts. `make test-install-canary` needs a
+working Linux Docker daemon.
 
 Run the gate with `umask 022`: `dpkg-deb` refuses a package control
 directory of mode 700, which a stricter umask gives the test fixtures.
 
 ## The gate
 
-`make verify` is the gate; `make check` and `make ci` both run it.
-Run it as `make ci` before a push (core
+`make check` runs `make verify`. `make ci` also runs `make test-install-canary`.
+Run `make ci` before a push (core
 [ADR-0083](https://github.com/frostyard/core/blob/main/docs/adr/0083-run-the-ci-gate-locally-as-make-ci.md)).
 
 - `make lint` runs `shellcheck scripts/*.sh tests/*.sh`, `actionlint`,
   `tests/check-config.sh`, `tests/check-baseline.sh` and
   `tests/check-baseline-test.sh`.
 - `make test` runs `timeout 1800 tests/run.sh`.
+- `make test-install-canary` runs the install guest against a signed local APT repo.
 - `tests/check-config.sh` checks the committed configuration without
   credentials: the keyring's fingerprint, `config/codenames.tsv` and
   `config/producers.tsv` (columns, value sets, component and codename cross
@@ -97,8 +99,7 @@ diff, `level:L3` skim, `level:L4` title and CI), and `risk:high` at L1 and L2
 mise exec -- make ci
 ```
 
-`make ci` runs `make verify`, the same gate that CI's `ci` job runs
-(core ADR-0083).
+CI's `ci` job runs the same command (core ADR-0083).
 
 `README.md` follows core's
 [README spec](https://github.com/frostyard/core/blob/main/docs/specs/readme.md)

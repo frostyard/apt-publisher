@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-26",
+  "scope": "CI gate documentation",
+  "correction": "Keep the gate docs in step with the Makefile. The Docker requirement is for make ci and make test-install-canary, not make verify.",
+  "evidence": "Review of 1fea3c90: the docs described make ci as make verify alone after the real guest test was added.",
+  "promoted_to": "AGENTS.md"
+}

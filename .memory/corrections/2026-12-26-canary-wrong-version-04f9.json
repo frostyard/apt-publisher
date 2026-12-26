@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-26",
+  "scope": "install canary integration test",
+  "correction": "Exercise exact-version verification with an APT install that succeeds but leaves the wrong version installed. A successful pinned install alone does not test the rejection.",
+  "evidence": "Review of 1fea3c90: the guest test passed when the version or entire dpkg check was removed.",
+  "promoted_to": "tests/install-canary-guest.sh"
+}

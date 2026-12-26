@@ -79,7 +79,7 @@ block on withdrawn versions.
   (keyring, URL, suite, components): no mount, no secret, no extra privilege,
   and with podman `--http-proxy=false` (podman forwards proxy variables by
   default).
-  No setting turns the install check off; tests use a fake runtime.
+  No setting turns the install check off. `tests/run.sh` uses a fake runtime.
 - Secrets arrive only through the environment (`R2_*`, `APT_SIGNING_KEY`,
   `CLOUDFLARE_*`, `GH_TOKEN`). Never write them to `aptly.conf` or logs.
 - Request values (`repo`, `tag`, `codenames`) reach scripts through `env:`,
@@ -123,8 +123,8 @@ optional `codenames`, a JSON array; the manual run of
 
 ## Gates
 
-Run `make ci` before every push (core ADR-0083): it is the 1 local entry
-point to the CI gate, and CI's `ci` job runs it.
+Run `make ci` before every push (core ADR-0083). CI runs the same gate:
+`make verify` and `make test-install-canary` (requires Docker).
 
 `make verify` runs `make lint` and the end-to-end `tests/run.sh`. `make lint`
 runs shellcheck, actionlint, `tests/check-config.sh`, `tests/check-baseline.sh`

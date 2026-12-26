@@ -26,10 +26,10 @@ key='Install canary test <test@invalid>'
 gpg -q --batch --passphrase '' --quick-gen-key "$key" ed25519 sign never
 gpg --export "$key" >"$tmp/key.gpg"
 
-# Publish two versions of the same name. The good one is not the APT
-# candidate: the guest must install the requested version.
+# Publish multiple versions so the requested version is not the APT candidate.
 package=frostyard-canary-fixture
 good=$package=1.0-1
+other=$package=1.5-1
 bad=$package=2.0-1
 mkdeb() {
 	local version=$1 body=$2 src=$tmp/deb-$1
@@ -41,6 +41,7 @@ mkdeb() {
 	dpkg-deb --root-owner-group -b "$src" "$tmp/${package}_${version}_all.deb" >/dev/null
 }
 mkdeb "${good#*=}" 'echo "fixture: good postinst ran"'
+mkdeb "${other#*=}" 'exit 0'
 mkdeb "${bad#*=}" 'exit 42'
 
 jq -n --arg root "$tmp/aptly" '{rootDir: $root}' >"$tmp/aptly.conf"
@@ -88,14 +89,23 @@ export APT_PUBLIC_URL="http://127.0.0.1:$port" APT_KEYRING=$tmp/key.gpg
 
 canary() {
 	: >"$GUEST_LOG"
-	"$ROOT/scripts/install-canary.sh" trixie "$1"
+	"$ROOT/scripts/install-canary.sh" trixie "$@"
 }
 
 canary "$good" || fail "canary did not install $good"
-# This line comes after the guest checks dpkg's installed state and version.
-if ! grep -Fxq "installed $good" "$GUEST_LOG" || ! grep -Fq 'fixture: good postinst ran' "$GUEST_LOG"; then
+if ! grep -Fq 'fixture: good postinst ran' "$GUEST_LOG"; then
 	cat "$GUEST_LOG" >&2
-	fail "guest log did not confirm both dpkg status for $good and its postinst"
+	fail "$good did not run its postinst"
+fi
+
+# For two pins of the same package, APT installs the last one successfully.
+# The guest must still reject the batch because the first pin was not met.
+if canary "$good" "$other" >"$tmp/wrong.log" 2>&1; then
+	fail "canary accepted $other instead of $good"
+fi
+if ! grep -Fxq "error: $package is not installed at ${good#*=} (dpkg-query: ii  ${other#*=})" "$GUEST_LOG"; then
+	cat "$tmp/wrong.log" >&2
+	fail 'canary failed without detecting the wrong installed version'
 fi
 
 if canary "$bad" >"$tmp/bad.log" 2>&1; then
