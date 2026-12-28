@@ -142,9 +142,7 @@ inspect what changed first.
   `scripts/install-canary.sh trixie frostyard-updex=2.0.2`.
 - **Missed releases:** `scripts/audit-producers.sh`, run nightly by
   **audit**. Debian names in `main`: `scripts/audit-debian-names.sh`, also
-  run by **audit**. The nightly schedule runs only while the repository
-  variable `APT_AUDIT_ENABLED` is `true` (it is set); a manual run always
-  runs.
+  run by **audit**. You can also run **audit** manually.
 - **Secrets:** run **check-secrets** after setting or rotating one.
 - **Routing check** without credentials:
   `scripts/publish.sh --producer frostyard/updex --debs ./dist --dry-run`.
