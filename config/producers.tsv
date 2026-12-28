@@ -83,3 +83,6 @@ frostyard/bootc-debian	bootc,libostree-1-1	trixie,forky	build.yml@refs/heads/mai
 # refs/heads/main. Two versions stay installable: the publication that adds a
 # newer one withdraws the rest (core ADR-0067).
 frostyard/omarchy-apps	moonlight-qt,voxtype	trixie,forky	build.yml@refs/heads/main	frostyard/snosi	main	2
+# Native Terminal, linked against Debian's libraries and built for Forky only.
+# The distinct package name does not replace Debian's ptyxis package.
+frostyard/igloo	frostyard-igloo-terminal	forky	deb.yml@refs/heads/main	-	main	-
