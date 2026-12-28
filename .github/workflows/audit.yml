@@ -20,9 +20,6 @@ defaults:
 
 jobs:
   audit:
-    # Until the repository is live every release is "missing". Scheduled runs
-    # start once the repository variable APT_AUDIT_ENABLED is set to true.
-    if: github.event_name == 'workflow_dispatch' || vars.APT_AUDIT_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

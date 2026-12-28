@@ -143,3 +143,4 @@ The download check of ADR-0005 and its retry policy stay as they are.
   [design/overview.md](../design/overview.md),
   [runbooks/operations.md](../runbooks/operations.md)
 - Issue: [#48](https://github.com/frostyard/apt-publisher/issues/48)
+- Amended in part by: [ADR-0009](0009-retire-the-legacy-stable-import.md)

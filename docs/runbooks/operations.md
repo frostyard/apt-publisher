@@ -142,38 +142,17 @@ inspect what changed first.
   `scripts/install-canary.sh trixie frostyard-updex=2.0.2`.
 - **Missed releases:** `scripts/audit-producers.sh`, run nightly by
   **audit**. Debian names in `main`: `scripts/audit-debian-names.sh`, also
-  run by **audit**. The nightly schedule runs only while the repository
-  variable `APT_AUDIT_ENABLED` is `true` (it is set); a manual run always
-  runs.
+  run by **audit**. You can also run **audit** manually.
 - **Secrets:** run **check-secrets** after setting or rotating one.
 - **Routing check** without credentials:
   `scripts/publish.sh --producer frostyard/updex --debs ./dist --dry-run`.
 
-## Import from the legacy stable suite
+## Legacy stable suite
 
-repogen's `stable` suite is still in the bucket, unchanged, and
-**import-stable** reads it.
-
-1. **Review.** Run **import-stable** with `publish` unchecked.
-   - It verifies the signed legacy `stable` suite and every `.deb` against
-     it, and changes nothing.
-   - Review the package list and note the manifest SHA256 from the run
-     summary.
-2. **Import.** Run **import-stable** again with `publish` checked and that
-   SHA256.
-   - It verifies everything again, refuses if the manifest changed since the
-     review, and adds exactly the manifest's files.
-   - It then publishes trixie and deep-verifies the result.
-   - Check `https://repository.frostyard.org/debian/dists/trixie/InRelease`.
-3. **Move producers** one at a time to the dispatch step in
-   [producers.md](producers.md). Until a producer moves, its new releases
-   land only in `stable`. Repeating steps 1 and 2 picks them up: identical
-   files are no-ops, and changed bytes under an existing version are refused.
-4. **Move clients.** In snosi, change
-   `mkosi.sandbox/etc/apt/sources.list.d/frostyard.sources` to the sources
-   block in [design/overview.md](../design/overview.md#clients).
-5. **Freeze `stable`.** Leave it in place for clients that have not moved.
-   Deleting it is a separate decision.
+The one-time import from `stable` into `trixie` completed on 2026-10-02.
+The import workflow is retired ([ADR-0009](../adr/0009-retire-the-legacy-stable-import.md)).
+Leave the signed `stable` indexes, their pool files and the legacy public
+key in place for clients that have not moved (core ADR-0055).
 
 ## The Cloudflare cache rules
 

@@ -165,3 +165,18 @@ that PR has merged.
 By decision, pilothouse and snowcat-cockpit were not moved to the publisher:
 snosi does not install them from APT, and their old repogen deb steps fail
 for lack of credentials. snowcat-cockpit is archived.
+
+**Retired trixie packages.** The
+[2026-12-28-retired-trixie-packages.txt](../../withdrawals/2026-12-28-retired-trixie-packages.txt) batch covers all 43
+published rows for `frostyard-nbc`, `frostyard-pilothouse`,
+`frostyard-snowcat-cockpit`, `kapsule`, `kapsule-gnome`, `frostyard-igloo`
+and `igloo`. None has a registered producer. The two Igloo names are the
+old Incus tool, not the current Flatpak. The December 28 housekeeping
+decision separately approves the `trixie` withdrawal under core ADR-0052;
+the signed `stable` suite and all pool files stay in place.
+
+Retire the legacy importer first. After the PR is merged, resolve the batch
+with `dry_run=true` for `trixie`. Before the live run, remove snosi's two
+trixie `RemovePackages=frostyard-igloo` lines: apt fails to purge a name absent
+from its indexes. After the withdrawal, do not re-run old publish jobs that
+can restore these versions or roll back to a snapshot that lists them.

@@ -10,7 +10,7 @@
     {
       "glob": ".github/workflows/**",
       "level": "L1",
-      "why": "publication: the writer workflows publish, withdraw, rollback, move and import-stable, the secrets check, CI and the risk-paths caller, plus their token permissions"
+      "why": "publication: the writer workflows publish, withdraw, rollback and move, the secrets check, CI and the risk-paths caller, plus their token permissions"
     },
     {
       "glob": ".github/actionlint.yaml",

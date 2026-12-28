@@ -45,4 +45,5 @@ In scope:
   under `https://repository.frostyard.org/debian/`.
 
 Out of scope: a package's own bugs (report those to its producer), and the
-legacy repogen `stable` suite, which this repository reads but never writes.
+frozen legacy repogen `stable` suite, which this publisher no longer reads
+or writes.

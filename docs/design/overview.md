@@ -56,11 +56,10 @@ producer tag -> goreleaser -> GitHub release (.deb + build provenance)
 ### The writer and its queue
 
 GitHub's default concurrency queue holds one pending run and cancels older
-ones. Every writer workflow (`publish`, `withdraw`, `rollback`, `move`,
-`import-stable`) sets `queue: max` instead, so up to 100 runs wait their
-turn. A failed or cancelled run keeps its payload and can be re-run from the
-Actions page. `check-secrets.yml` holds the same credentials, so it queues in
-the same group.
+ones. Every writer workflow (`publish`, `withdraw`, `rollback`, `move`)
+sets `queue: max` instead, so up to 100 runs wait their turn. A failed or
+cancelled run keeps its payload and can be re-run from the Actions page.
+`check-secrets.yml` holds the same credentials, so it queues in the same group.
 
 The nightly **audit** workflow catches anything that still slips through,
 such as a producer whose dispatch step failed: it reports every latest-release
@@ -83,7 +82,7 @@ debian/dists/trixie/   signed InRelease, by-hash indexes, amd64 arm64 all
 debian/dists/forky/
 debian/pool/main/...   one pool shared by every codename
 debian/pool/image/...  the image component's files, once a codename publishes it
-dists/stable/, pool/   repogen's legacy suite: read by the import, never written
+dists/stable/, pool/   repogen's frozen legacy suite; the publisher does not touch it
 ```
 
 ### State bucket
@@ -159,7 +158,6 @@ Each of these is covered by `tests/run.sh`:
   withdraw them at once;
 - publishing when the bucket does not match aptly's database: lost or older
   state, a tampered index, another writer, or a different set of components;
-- importing anything outside the reviewed, verified manifest;
 - deleting pool files: every switch uses `-skip-cleanup`, so rollbacks and
   withdrawals leave files in place.
 
@@ -173,7 +171,7 @@ Every publish is read back from the bucket:
 - each expected `component/name=version`, with its file downloaded and
   checked against its SHA256.
 
-Rollbacks and imports also run the deep check: every file the codename lists,
+Rollbacks also run the deep check: every file the codename lists,
 in every component, must be in the bucket with the index's MD5. Finally, the
 canary runs `apt-get update` and `apt-get download` for each new package
 through the public URL. apt checks the signature, the indexes and the package
@@ -325,12 +323,11 @@ When a producer's registration changes component, the **move** workflow
 The binary keyring `keys/frostyard.gpg` is served at
 `https://repository.frostyard.org/debian/frostyard.gpg`, and hosts install
 it directly as `/etc/apt/keyrings/frostyard.gpg` (core ADR-0059). This
-repository is its only writer. Every publication (publish, withdraw,
-rollback, import) uploads it first when the bucket copy is missing or
-differs, so a failed upload changes no state. Every publication and
-`scripts/verify.sh` read it back and compare the bytes. The cache purge lists
-its URL, and the producer audit reports `MISSING key` or `MISMATCH key`. The
-legacy `/public.key` stays unchanged and is not touched.
+repository is its only writer. Every publication uploads it first when the
+bucket copy is missing or differs, so a failed upload changes no state. Every
+publication and `scripts/verify.sh` read it back and compare the bytes.
+The cache purge lists its URL, and the producer audit reports `MISSING key`
+or `MISMATCH key`. The legacy `/public.key` stays unchanged.
 
 The key is the one that signs the legacy `stable` suite, so existing keyrings
 keep working.

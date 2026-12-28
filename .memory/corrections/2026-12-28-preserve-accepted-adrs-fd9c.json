@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-28",
+  "scope": "accepted ADRs",
+  "correction": "Keep accepted decision text intact. Record an importer retirement in a new ADR with partial amendment links to the historical decisions.",
+  "evidence": "Review of cf3915a6: retiring the importer rewrote the existing decisions about it in ADRs 0001, 0007 and 0008.",
+  "promoted_to": "docs/adr/0009-retire-the-legacy-stable-import.md"
+}

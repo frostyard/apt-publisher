@@ -86,3 +86,4 @@ hidden files too, and refuses a `.deb` that a row names.
   [runbooks/producers.md](../runbooks/producers.md)
 - Builds on: [ADR-0001](0001-aptly-single-writer.md),
   [ADR-0003](0003-keep-the-newest-versions-of-a-producer.md)
+- Amended in part by: [ADR-0009](0009-retire-the-legacy-stable-import.md)

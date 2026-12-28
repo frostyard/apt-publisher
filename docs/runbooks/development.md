@@ -63,7 +63,6 @@ refusal or routing rule.
 
 - It starts `rclone serve s3` on a free port and creates a throwaway signing
   key.
-- It builds a repogen-shaped legacy suite.
 - It runs every script as a fresh runner.
 - It checks the published result with `apt-get update` / `apt-cache policy`
   and the canary's `apt-get download` in a sandboxed apt root. A fake
@@ -71,8 +70,8 @@ refusal or routing rule.
   install check, so the test needs no `docker` or `podman`; it records each
   install target and fails a run on request.
 - It simulates the failures it guards against: a stale database, an
-  interrupted publication (an `rclone` shim that fails a save), leftover
-  import files, corrupted pool files and tampered indexes.
+  interrupted publication (an `rclone` shim that fails a save), corrupted
+  pool files and tampered indexes.
 - It runs the audit against a stubbed `gh`, and the secrets check against
   stubbed `curl` and `gh`.
 

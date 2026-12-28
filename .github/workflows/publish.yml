@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 # The single writer: publications queue behind each other instead of racing.
-# import-stable.yml, rollback.yml and withdraw.yml share this group.
+# rollback.yml, withdraw.yml and move.yml share this group.
 # queue: max keeps up to 100 pending runs; the default keeps one and cancels
 # the rest. A failed or cancelled run keeps its payload: re-run it from the
 # Actions page. audit.yml reports releases that never got published.

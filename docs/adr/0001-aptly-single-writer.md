@@ -102,7 +102,8 @@ by-hash indexes, signing and S3-compatible publishing.
   (publish packages via repogen to R2), core ADR-0048 (explicit codenames),
   repogen ADR-0011 and ADR-0013
 - Shapes: [README](../../README.md), [scripts/publish.sh](../../scripts/publish.sh),
-  [scripts/import-stable.sh](../../scripts/import-stable.sh)
+  [scripts/import-stable.sh](https://github.com/frostyard/apt-publisher/blob/e1fd6f1f7bbf64770143bbdef7bdeb0b94cdb899/scripts/import-stable.sh)
 - Amended in part by: [ADR-0005](0005-check-publications-with-an-apt-download-canary.md)
 - Accepted for the organization as: core
   [ADR-0055](https://github.com/frostyard/core/blob/main/docs/adr/0055-publish-debian-packages-through-the-apt-publisher.md)
+- Amended in part by: [ADR-0009](0009-retire-the-legacy-stable-import.md)
