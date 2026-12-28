@@ -170,3 +170,4 @@ them against their `Release` hashes; it does not verify Debian's signature.
   [scripts/audit-debian-names.sh](../../scripts/audit-debian-names.sh)
 - Evidence: frostyard/apt-publisher#15 and #16 (the two-component mechanism
   and the addition)
+- Amended in part by: [ADR-0009](0009-retire-the-legacy-stable-import.md)

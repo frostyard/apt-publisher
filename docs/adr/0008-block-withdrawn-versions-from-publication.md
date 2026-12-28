@@ -58,7 +58,7 @@ hidden files too, and refuses a `.deb` that a row names.
   commit's rows. A row added later does not apply to it.
 - A rollback (`scripts/switch.sh`) does not judge rows. A rollback to a
   snapshot that lists a withdrawn version restores it.
-- A move adds no new versions and does not read rows.
+- `import-stable` and the move add no new versions and do not read rows.
 - A single withdraw by workflow input needs a committed batch row for a
   permanent block.
 - A release that has one blocked package blocks its other packages too, until
@@ -86,3 +86,4 @@ hidden files too, and refuses a `.deb` that a row names.
   [runbooks/producers.md](../runbooks/producers.md)
 - Builds on: [ADR-0001](0001-aptly-single-writer.md),
   [ADR-0003](0003-keep-the-newest-versions-of-a-producer.md)
+- Amended in part by: [ADR-0009](0009-retire-the-legacy-stable-import.md)

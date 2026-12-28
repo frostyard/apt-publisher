@@ -3411,6 +3411,19 @@ copy_workflow_config() {
 copy_workflow_config
 must_pass "workflow shell contract accepts the unchanged workflows" "$tmp/cfg/tests/check-config.sh"
 
+# Reintroduce one retired path at a time. The workflow fixture satisfies the
+# other workflow contract checks so only the retirement guard can reject it.
+cp "$tmp/cfg/.github/workflows/publish.yml" "$tmp/cfg/.github/workflows/import-stable.yml"
+must_fail "check-config refuses the retired import workflow" \
+	'\.github/workflows/import-stable\.yml: the stable import is retired' "$tmp/cfg/tests/check-config.sh"
+
+copy_workflow_config
+printf '#!/usr/bin/env bash\n' >"$tmp/cfg/scripts/import-stable.sh"
+must_fail "check-config refuses the retired import script" \
+	'scripts/import-stable\.sh: the stable import is retired' "$tmp/cfg/tests/check-config.sh"
+
+copy_workflow_config
+
 # check-config reads hidden entries of withdrawals/ as publish.sh does, and
 # refuses one that is not a regular file.
 printf 'frostyard-updex 6.0 amd64 extra\n' >"$tmp/cfg/withdrawals/.hidden.txt"

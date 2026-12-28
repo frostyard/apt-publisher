@@ -150,9 +150,9 @@ inspect what changed first.
 ## Legacy stable suite
 
 The one-time import from `stable` into `trixie` completed on 2026-10-02.
-The import workflow is retired. Leave the signed `stable` indexes, their
-pool files and the legacy public key in place for clients that have not
-moved (core ADR-0055).
+The import workflow is retired ([ADR-0009](../adr/0009-retire-the-legacy-stable-import.md)).
+Leave the signed `stable` indexes, their pool files and the legacy public
+key in place for clients that have not moved (core ADR-0055).
 
 ## The Cloudflare cache rules
 

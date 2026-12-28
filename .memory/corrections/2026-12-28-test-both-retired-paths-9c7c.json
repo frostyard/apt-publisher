@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-28",
+  "scope": "configuration checks",
+  "correction": "Test retirement guards by restoring each prohibited path independently in a fixture. Each case must fail without the guard.",
+  "evidence": "Review of cf3915a6: no end-to-end configuration case covered the refusal for either retired importer path.",
+  "promoted_to": "tests/run.sh"
+}

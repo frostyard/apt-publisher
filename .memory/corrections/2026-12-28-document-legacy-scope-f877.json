@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-28",
+  "scope": "security policy",
+  "correction": "Update the security scope when removing the only reader of an out-of-scope namespace.",
+  "evidence": "Review of cf3915a6: the scope still said the publisher reads the frozen stable suite after its importer was removed.",
+  "promoted_to": "SECURITY.md"
+}

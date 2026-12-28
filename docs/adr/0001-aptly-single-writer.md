@@ -52,18 +52,17 @@ by-hash indexes, signing and S3-compatible publishing.
 - **No deletion.** Pool files are never deleted: switches use
   `-skip-cleanup`.
 - **Read-back.** Every publication is read back from the bucket: the
-  signature, the index hashes and the new packages' bytes. Rollbacks also
-  check every listed pool file's MD5, as did the one-time import. An apt
-  canary then installs the new packages through the public URL.
+  signature, the index hashes and the new packages' bytes. Rollbacks and
+  imports also check every listed pool file's MD5. An apt canary then
+  installs the new packages through the public URL.
 - **State.** aptly's database, pool and pending markers persist in a
   private bucket.
-- **Legacy suite.** Import `stable` into `trixie` once, then freeze it.
-  - The review run verified the signatures and hashes and printed a manifest
+- **Legacy suite.** The `stable` suite is imported into `trixie` and then
+  frozen.
+  - A review run verifies the signatures and hashes and prints a manifest
     hash.
-  - The import run added exactly that manifest's files, after checking the
-    hash still matched. The one-time import completed on 2026-10-02 (core
-    ADR-0055). The import workflow and script have been retired; the frozen
-    suite remains available.
+  - The import run adds exactly that manifest's files, and only if the hash
+    still matches.
 
 ## Consequences
 
@@ -102,7 +101,9 @@ by-hash indexes, signing and S3-compatible publishing.
 - Builds on: core ADR-0009 (single artifact origin), core ADR-0010
   (publish packages via repogen to R2), core ADR-0048 (explicit codenames),
   repogen ADR-0011 and ADR-0013
-- Shapes: [README](../../README.md), [scripts/publish.sh](../../scripts/publish.sh)
+- Shapes: [README](../../README.md), [scripts/publish.sh](../../scripts/publish.sh),
+  [scripts/import-stable.sh](https://github.com/frostyard/apt-publisher/blob/e1fd6f1f7bbf64770143bbdef7bdeb0b94cdb899/scripts/import-stable.sh)
 - Amended in part by: [ADR-0005](0005-check-publications-with-an-apt-download-canary.md)
 - Accepted for the organization as: core
   [ADR-0055](https://github.com/frostyard/core/blob/main/docs/adr/0055-publish-debian-packages-through-the-apt-publisher.md)
+- Amended in part by: [ADR-0009](0009-retire-the-legacy-stable-import.md)
