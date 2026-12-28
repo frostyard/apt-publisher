@@ -41,8 +41,8 @@ pinned version changes (`mise.toml`, `mise.lock`).
   database before publication; repeating the whole staging path is not safe.
 - S3 uploads are a single `PutObject` with `Md5` metadata. That is why
   `verify --deep` can trust the R2 ETag as the MD5.
-- A database-only state (no pool) broke the import-then-publish flow and
-  failure recovery, which is why the state bucket also holds the pool.
+- A database-only state (no pool) broke the original import-then-publish
+  flow and failure recovery, so the state bucket also holds the pool.
 - `aptly snapshot show` exits 1 once the snapshot's source repository has
   been dropped. Use `snapshot_exists`, which is `snapshot list -raw`.
 - aptly writes `snapshot list` one line per `write` call. Piped into
@@ -149,7 +149,6 @@ against the local S3 setup before fixing, and each fix has a test in
 | Default concurrency queue cancels pending runs | `queue: max` on all writer workflows, enforced by `tests/check-config.sh`; nightly report-only audit | `check-config.sh`; "the audit reports an unpublished release" |
 | Older DB silently drops newer packages | `reconcile_state`: bucket package set must equal the DB's published or pending snapshot | "an older database is refused" |
 | Rollback undone by the next unrelated release | `rebuild_repo` from the snapshot during rollback | "the rollback survives an unrelated publication" |
-| Import publishes leftovers in `--work` | Add exact manifest paths; two-run import pinned by manifest SHA256 | "import ignores files outside the manifest" |
 | Interrupted first publication cannot be retried | Pending marker in `txn/` before publish; reconcile completes it | "retrying converges", "another producer's run completes it" |
 | Verify checks metadata only | Per-package SHA256 on publish, `--deep` MD5 of the whole pool, apt canary through the public URL | "verify checks a named package's bytes", "deep verify finds...", "the canary refuses..." |
 

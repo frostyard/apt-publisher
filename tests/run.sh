@@ -273,7 +273,6 @@ cp "$tmp/producers.tsv" "$tmp/producers-image.tsv"
 cat >>"$tmp/producers-image.tsv" <<'EOF'
 frostyard/image-only	imgpkg	trixie,forky	no	-	image
 frostyard/bootc-image	bootc,libostree-1-1	trixie,forky	no	-	image
-frostyard/docs-image	docs-thing	trixie,forky	no	-	image
 EOF
 # Codenames that publish both components, as config/codenames.tsv does. Only
 # the image sections use this file.
@@ -322,35 +321,6 @@ mkdeb() {
 	fi
 	printf '%s\n' "${5:-$name $version $arch}" >"$src/usr/share/doc/$name/content"
 	dpkg-deb --root-owner-group -b "$src" "$dir/${name}_${version#*:}_${arch}.deb" >/dev/null
-}
-
-# Legacy repogen-shaped suite: dists/stable with binary-all and binary-amd64.
-make_legacy() {
-	local legacy=$1 deb name arch letter dir rel
-	for deb in "$tmp"/legacy-debs/*.deb; do
-		name=$(dpkg-deb -f "$deb" Package)
-		arch=$(dpkg-deb -f "$deb" Architecture)
-		letter=${name:0:1}
-		[[ $name == lib* ]] && letter=${name:0:4}
-		dir=pool/main/$letter/$name
-		mkdir -p "$legacy/$dir" "$legacy/dists/stable/main/binary-$arch"
-		cp "$deb" "$legacy/$dir/"
-		{
-			dpkg-deb -f "$deb"
-			printf 'Filename: %s/%s\nSize: %s\nSHA256: %s\n\n' "$dir" "$(basename "$deb")" \
-				"$(stat -c %s "$deb")" "$(sha256sum <"$deb" | cut -d' ' -f1)"
-		} >>"$legacy/dists/stable/main/binary-$arch/Packages"
-	done
-	{
-		printf 'Origin: Repogen Repository\nLabel: Frostyard Repository\nSuite: stable\nCodename: stable\n'
-		printf 'Architectures: all amd64\nComponents: main\nSHA256:\n'
-		for rel in main/binary-all/Packages main/binary-amd64/Packages; do
-			printf ' %s %s %s\n' "$(sha256sum <"$legacy/dists/stable/$rel" | cut -d' ' -f1)" \
-				"$(stat -c %s "$legacy/dists/stable/$rel")" "$rel"
-		done
-	} >"$legacy/dists/stable/Release"
-	gpg -q --batch --yes --local-user "${fprs[0]}" --clearsign \
-		-o "$legacy/dists/stable/InRelease" "$legacy/dists/stable/Release"
 }
 
 # listed_in CODENAME COMPONENT NAME VERSION [ARCH]: the published indexes of
@@ -645,46 +615,27 @@ must_pass "dry run of a -debian13- build" \
 check "-debian13- is not a codename marker" \
 	grep -q 'bootc_1.0-debian13-202610031200_amd64.deb -> forky' "$tmp/err"
 
-# --- import of the legacy suite -----------------------------------------------
+# --- seed trixie for the later publish, rollback and canary cases ---------------
 
-mkdeb "$tmp/legacy-debs" frostyard-updex 2.0.0 amd64
-mkdeb "$tmp/legacy-debs" frostyard-updex 2.0.1 amd64
-mkdeb "$tmp/legacy-debs" docs-thing 1.0 all
-mkdeb "$tmp/legacy-debs" libfoo1 1.0-1 amd64
-mkdeb "$tmp/legacy-debs" incus '1:7.4-debian13-202609161516' amd64
-make_legacy "$tmp/legacy"
-
-cp -a "$tmp/legacy" "$tmp/legacy-tampered"
-mkdeb "$tmp/evil" frostyard-updex 2.0.1 amd64 'tampered bytes'
-cp "$tmp/evil/frostyard-updex_2.0.1_amd64.deb" "$tmp/legacy-tampered/pool/main/f/frostyard-updex/"
-must_fail "import rejects a .deb that does not match its index" "wrong" \
-	run import-stable.sh --codename trixie --base-url "file://$tmp/legacy-tampered" --download-only
-must_fail "import rejects an InRelease signed by another key" "is not signed by" \
-	env APT_KEYRING="$tmp/other-key.gpg" "$ROOT/scripts/import-stable.sh" \
-	--codename trixie --base-url "file://$tmp/legacy" --work "$tmp/wrong-key" --download-only
-must_fail "import requires a reviewed manifest to publish" "usage" \
-	run import-stable.sh --codename trixie --base-url "file://$tmp/legacy"
-
-legacy=(--codename trixie --base-url "file://$tmp/legacy" --work "$tmp/import-work")
-must_pass "review run verifies the legacy suite" run import-stable.sh "${legacy[@]}" --download-only
-manifest=$(cat "$tmp/out")
-check "review run prints the manifest SHA256" grep -Eqx '[0-9a-f]{64}' <<<"$manifest"
-check "review run touches no state" test -z "$(ls -A "$tmp/s3/frostyard-apt-state")"
-
-must_fail "import refuses a manifest other than the reviewed one" "not the reviewed one" \
-	run import-stable.sh "${legacy[@]}" --expect-manifest "$(printf '0%.0s' {1..64})"
-
-# A leftover in the reused work directory is not in the signed indexes.
-mkdeb "$tmp/import-work/pool/leftover" smuggled 6.6.6 amd64
-must_pass "import publishes the reviewed manifest" run import-stable.sh "${legacy[@]}" --expect-manifest "$manifest"
-import_snapshot=$(cut -d' ' -f2 "$tmp/out")
-check "import publishes every legacy version" listed trixie frostyard-updex 2.0.0
-check "import publishes the newest legacy version" listed trixie frostyard-updex 2.0.1
-check "import keeps arch:all packages" listed trixie docs-thing 1.0
-check "import keeps epoch versions" listed trixie incus '1:7.4-debian13-202609161516'
-check "import ignores files outside the manifest" not_listed trixie smuggled 6.6.6
+mkdeb "$tmp/seed-updex" frostyard-updex 2.0.0 amd64
+mkdeb "$tmp/seed-updex" frostyard-updex 2.0.1 amd64
+must_pass "seed trixie with two updex versions" run publish.sh --producer frostyard/updex \
+	--debs "$tmp/seed-updex" --codenames trixie
+mkdeb "$tmp/seed-incus" incus '1:7.4-debian13-202609161516' amd64
+must_pass "seed trixie with an epoch version" run publish.sh --producer frostyard/incus --debs "$tmp/seed-incus"
+# Register the fixture only for this publication, not for the other scenarios.
+cp "$tmp/producers.tsv" "$tmp/producers-seed.tsv"
+printf 'frostyard/docs\tdocs-thing\ttrixie\tno\t-\tmain\n' >>"$tmp/producers-seed.tsv"
+mkdeb "$tmp/seed-docs" docs-thing 1.0 all
+APT_PRODUCERS_FILE="$tmp/producers-seed.tsv" must_pass "seed trixie with an arch:all package" \
+	run publish.sh --producer frostyard/docs --debs "$tmp/seed-docs"
+seed_snapshot=$(cut -d' ' -f2 "$tmp/out")
+check "trixie lists the older seed version" listed trixie frostyard-updex 2.0.0
+check "trixie lists the newest seed version" listed trixie frostyard-updex 2.0.1
+check "trixie lists the arch:all seed package" listed trixie docs-thing 1.0 all
+check "trixie lists the epoch seed version" listed trixie incus '1:7.4-debian13-202609161516'
 check "published suite is by-hash" grep -qx 'Acquire-By-Hash: yes' "$pub/dists/trixie/Release"
-check "apt reads the imported suite" candidate_is trixie amd64 frostyard-updex 2.0.1
+check "apt reads the seeded suite" candidate_is trixie amd64 frostyard-updex 2.0.1
 
 # --- producer publication -------------------------------------------------------
 
@@ -695,10 +646,10 @@ must_pass "publish updex 2.0.2" run publish.sh --producer frostyard/updex --debs
 cp "$tmp/out" "$tmp/updex.out"
 check "publish reports both codenames" test "$(cut -d' ' -f1 "$tmp/updex.out" | sort | tr '\n' ' ')" = 'forky trixie '
 check "publish writes a report for the canary" grep -qxP 'forky\tfrostyard-updex\t2.0.2\tarm64\tmain' "$tmp/report.tsv"
-check "trixie gains 2.0.2 and keeps the import" listed trixie frostyard-updex 2.0.2
+check "trixie gains 2.0.2" listed trixie frostyard-updex 2.0.2
 check "trixie still lists 2.0.1" listed trixie frostyard-updex 2.0.1
 check "forky is first-published with 2.0.2" listed forky frostyard-updex 2.0.2
-check "forky does not inherit trixie's imports" not_listed forky frostyard-updex 2.0.1
+check "forky does not inherit trixie's seed versions" not_listed forky frostyard-updex 2.0.1
 check "apt on trixie/amd64 sees 2.0.2" candidate_is trixie amd64 frostyard-updex 2.0.2
 check "apt on forky/arm64 sees 2.0.2" candidate_is forky arm64 frostyard-updex 2.0.2
 check "both codenames share one pool file" \
@@ -736,7 +687,7 @@ must_pass "the canary checks an arm64-only report" run apt-canary.sh --report "$
 check "an arm64-only report runs no install" test "$(runs)" = 0
 check "an arm64-only report says that nothing installs" \
 	grep -qx 'install canary: the report has no amd64 or all row; nothing to install' "$tmp/err"
-# The imported arch:all docs-thing joins the amd64 row of its target.
+# The seeded arch:all docs-thing joins the amd64 row of its target.
 {
 	grep -P '^trixie\t.*\tamd64\t' "$tmp/report.tsv"
 	printf 'trixie\tdocs-thing\t1.0\tall\tmain\n'
@@ -767,7 +718,7 @@ check "incus routes to its registered codename" \
 	grep -q 'incus_7.5.1-debian13-202610031200_amd64.deb -> trixie' "$tmp/err"
 check "incus publishes trixie only" test "$(cut -d' ' -f1 "$tmp/out")" = trixie
 check "trixie lists the new incus build" listed trixie incus-ui-canonical "$incus_version"
-check "trixie keeps the imported incus build" listed trixie incus '1:7.4-debian13-202609161516'
+check "trixie keeps the older incus build" listed trixie incus '1:7.4-debian13-202609161516'
 check "forky gets no incus build" not_listed forky incus "$incus_version"
 check "apt on trixie prefers the newer epoch version" candidate_is trixie amd64 incus "$incus_version"
 must_pass "the canary downloads epoch versions" run apt-canary.sh --report "$tmp/incus-report.tsv"
@@ -987,8 +938,8 @@ scope debian
 
 # --- point-in-time rollback -------------------------------------------------------------
 
-must_pass "roll trixie back to the import" run switch.sh --codename trixie --snapshot "$import_snapshot"
-check "rollback restores the imported versions" candidate_is trixie amd64 frostyard-updex 2.0.1
+must_pass "roll trixie back to the seeded snapshot" run switch.sh --codename trixie --snapshot "$seed_snapshot"
+check "rollback restores the seed versions" candidate_is trixie amd64 frostyard-updex 2.0.1
 check "rollback unpublishes later packages" not_listed trixie bootc '1.16.9-1~deb13'
 check "rollback deletes no pool files" test -n "$(pool_file 'frostyard-updex_2.0.3_amd64.deb')"
 check "forky is untouched by a trixie rollback" listed forky frostyard-updex 2.0.2
@@ -2013,21 +1964,6 @@ for arch in amd64 arm64 all; do
 	done
 done
 check "purge lists main first" test "$(sed -n 4p "$tmp/purge.txt")" = "$APT_PUBLIC_URL/dists/trixie/main/binary-amd64/Packages"
-
-# The import obeys the one-component rule.
-scope importrule
-mkdeb "$tmp/ir-docs" docs-thing 0.9 amd64
-must_pass "publish docs-thing to image" run publish.sh --producer frostyard/docs-image --debs "$tmp/ir-docs" --codenames trixie
-irule=(--codename trixie --base-url "file://$tmp/legacy" --work "$tmp/import-rule-work")
-must_pass "review the legacy suite for a codename with image" run import-stable.sh "${irule[@]}" --download-only
-manifest=$(cat "$tmp/out")
-before=$(inrelease trixie)
-state_before=$(state_sum)
-must_fail "an import cannot bring a name into main that image has" \
-	"trixie already publishes docs-thing in component image" \
-	run import-stable.sh "${irule[@]}" --expect-manifest "$manifest"
-check "the refused import left InRelease unchanged" test "$(inrelease trixie)" = "$before"
-check "the refused import left the state bucket unchanged" test "$(state_sum)" = "$state_before"
 
 # A rollback cannot publish one name in two components.
 scope overlap

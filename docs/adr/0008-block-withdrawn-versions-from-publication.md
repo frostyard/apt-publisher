@@ -58,7 +58,7 @@ hidden files too, and refuses a `.deb` that a row names.
   commit's rows. A row added later does not apply to it.
 - A rollback (`scripts/switch.sh`) does not judge rows. A rollback to a
   snapshot that lists a withdrawn version restores it.
-- `import-stable` and the move add no new versions and do not read rows.
+- A move adds no new versions and does not read rows.
 - A single withdraw by workflow input needs a committed batch row for a
   permanent block.
 - A release that has one blocked package blocks its other packages too, until

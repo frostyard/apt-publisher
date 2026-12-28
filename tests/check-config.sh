@@ -79,7 +79,11 @@ done
 # environment) queues in the one writer group, keeping up to 100 pending runs
 # instead of GitHub's default of one. The writers must be among them.
 uses_env() { grep -q '^ *environment: apt-repository$' "$1"; }
-for workflow in publish import-stable rollback withdraw move; do
+# The one-time stable import is retired. It must not become a writer again.
+for path in .github/workflows/import-stable.yml scripts/import-stable.sh; do
+	[[ ! -e $ROOT/$path && ! -L $ROOT/$path ]] || fail "$path: the stable import is retired"
+done
+for workflow in publish rollback withdraw move; do
 	uses_env "$ROOT/.github/workflows/$workflow.yml" ||
 		fail "$workflow.yml must use the apt-repository environment"
 done

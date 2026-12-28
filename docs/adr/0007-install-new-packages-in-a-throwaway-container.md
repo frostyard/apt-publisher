@@ -16,8 +16,8 @@ that install it.
 The publish job runs on an `ubuntu-24.04` runner (amd64) with a 30-minute
 limit. The publish and move workflows both run
 `scripts/apt-canary.sh --report FILE` after the CDN purge; the publish
-workflow runs `scripts/notify.sh` only after it passes. Rollback, withdraw
-and import-stable do not run the canary.
+workflow runs `scripts/notify.sh` only after it passes. Rollback and
+withdraw do not run the canary.
 
 On 2026-11-13, each newest amd64 package that the repository published in
 `trixie` and `forky` was installed with `apt-get install
@@ -80,7 +80,7 @@ install fails `apt-canary.sh`, so the publish run stops before
   fails the canary. No setting turns the install check off.
 - **Move.** The move workflow runs the same script, so a move and a recheck
   install the reported packages too: an `image` row installs with `main` and
-  `image`. Rollback, withdraw and import-stable stay without a canary.
+  `image`. Rollback and withdraw stay without a canary.
 
 This amends these statements of ADR-0005:
 
