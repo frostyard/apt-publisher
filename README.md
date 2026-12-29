@@ -22,6 +22,7 @@ for the producer repositories whose packages it publishes.
 | Producer | Packages | Component | Codenames |
 | --- | --- | --- | --- |
 | frostyard/updex | `frostyard-updex` | `main` | `trixie`, `forky` |
+| frostyard/nsl | `frostyard-nsl` | `main` | `trixie`, `forky` |
 | frostyard/intuneme | `frostyard-intuneme` | `main` | `trixie`, `forky` |
 | frostyard/firn | `frostyard-firn`, `frostyard-firn-gui` | `main` | `trixie`, `forky` |
 | frostyard/chairlift | `frostyard-chairlift`, `frostyard-chairlift-system-integration` | `main` | `trixie`, `forky` |
