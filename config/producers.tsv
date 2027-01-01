@@ -35,6 +35,9 @@ frostyard/updex	frostyard-updex	trixie,forky	release.yml@refs/tags/v*	frostyard/
 # One static amd64 nsl build for both suites. The deb's alternative dependency
 # names the group tools in Trixie's login and Forky's util-linux-extra.
 frostyard/nsl	frostyard-nsl	trixie,forky	release.yml@refs/tags/v*	frostyard/snosi	main	-
+# Only the window ships as a deb; the lodge command comes through Homebrew.
+# No Snow image contains Lodge, so do not notify Snosi.
+frostyard/lodge	frostyard-lodge-window	trixie,forky	release.yml@refs/tags/v*	-	main	-
 # incus builds Debian 13 and Debian 14 in separate jobs and releases each
 # build on its own (core Plan 0009 Phase 6). The Debian 14 versions carry
 # ~deb14 (1:7.6-debian14-202611131200~deb14), so they route to forky only.

@@ -401,7 +401,8 @@ A host that needs the image component replaces `Components: main` with
 - **The `apt-repository` environment is limited to `main`.** It holds the
   signing key, the R2 credentials, the Cloudflare token and the dispatch
   token, so a workflow run from another ref cannot read them.
-- **`APT_PUBLISH_TOKEN` is an org secret visible to every producer.** It
+- **`APT_PUBLISH_TOKEN` is an org secret shared separately from registration.**
+  Producers that send `publish-deb` dispatches need access to it. The token
   needs Contents read/write on this repository only, which is what
   `repository_dispatch` requires. Producers hold no GPG key and no R2
   credentials.
