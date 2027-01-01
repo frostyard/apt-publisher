@@ -3,6 +3,9 @@
 - **Status:** Accepted
 - **Date:** 2026-11-03
 
+The registration list below is historical. See [the producer registry](../../config/producers.tsv)
+for current producers and signer policies.
+
 ## Context
 
 `fetch-release.sh` verified an attested producer's `.deb` files with

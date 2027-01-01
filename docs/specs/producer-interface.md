@@ -46,9 +46,10 @@ The same request can be made by hand with the **publish** workflow's
 
 ### The token
 
-`APT_PUBLISH_TOKEN` is an organization secret, visible to every producer. It
-MUST need Contents read/write on `frostyard/apt-publisher` only, which is
-what `repository_dispatch` requires. A producer holds no GPG key and no R2
+A producer that sends a `publish-deb` dispatch needs the organization secret
+`APT_PUBLISH_TOKEN` shared with its repository. The token MUST have Contents
+read/write on `frostyard/apt-publisher` only, which is what
+`repository_dispatch` requires. A producer holds no GPG key and no R2
 credentials.
 
 ### `config/producers.tsv`
